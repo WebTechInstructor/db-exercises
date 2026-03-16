@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<!-- saved from url=(0056)file:///Users/tswallace/Downloads/db_exam_prep_v3_2.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Exam Prep · Round 3</title>
+<link href="./DB Exam Prep · Round 3_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b0f;
+    --surface: #0f1318;
+    --surface2: #161b22;
+    --surface3: #1d232c;
+    --border: #252d38;
+    --accent: #f59e0b;
+    --accent2: #fb923c;
+    --accent3: #fcd34d;
+    --accent4: #67e8f9;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --correct: #4ade80;
+    --wrong: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Lora', serif; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 60% 35% at 50% 0%, rgba(245,158,11,0.07) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+  #app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  .header { text-align: center; padding: 2.5rem 0 3rem; }
+  .header-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.22em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.75rem; }
+  h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; background: linear-gradient(135deg, var(--text) 30%, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.75rem; }
+  .header p { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.05em; }
+
+  .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; text-align: center; }
+  .stat-card .num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .stat-card .lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-top: 0.25rem; }
+  .stat-correct .num { color: var(--correct); } .stat-wrong .num { color: var(--wrong); }
+  .stat-score .num { color: var(--accent4); } .stat-left .num { color: var(--accent3); }
+
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .progress-bar { height: 4px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+  .section-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 0.3rem 0.9rem; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.07em; color: var(--accent4); margin-bottom: 1.2rem; }
+  .section-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent4); }
+
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; transition: border-color 0.3s; animation: slideUp 0.35s ease both; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .q-card.answered-correct { border-color: var(--correct); }
+  .q-card.answered-wrong { border-color: var(--wrong); }
+  .q-type { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.7rem; }
+  .q-text { font-size: 1.05rem; line-height: 1.65; color: var(--text); margin-bottom: 1.4rem; }
+  .q-text code { font-family: 'JetBrains Mono', monospace; background: var(--surface3); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.83em; color: var(--accent3); }
+  .q-text strong { color: #fff; }
+
+  .context-box { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 0.9rem 1.1rem; margin: 0.6rem 0 1.1rem; font-size: 0.9rem; line-height: 1.75; }
+  .context-box code { font-family: 'JetBrains Mono', monospace; font-size: 0.82em; color: var(--accent3); }
+  .context-box .ctx-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.45rem; }
+
+  .options { display: flex; flex-direction: column; gap: 0.55rem; }
+  .opt-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1.1rem; color: var(--text); font-family: 'Lora', serif; font-size: 0.97rem; cursor: pointer; text-align: left; transition: all 0.18s; display: flex; gap: 0.75rem; align-items: flex-start; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(245,158,11,0.06); transform: translateX(3px); }
+  .opt-btn .opt-letter { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); min-width: 18px; margin-top: 3px; flex-shrink: 0; }
+  .opt-btn.selected { border-color: var(--accent4); background: rgba(103,232,249,0.07); }
+  .opt-btn.correct { border-color: var(--correct); background: rgba(74,222,128,0.07); color: var(--correct); }
+  .opt-btn.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.07); color: var(--wrong); }
+  .opt-btn:disabled { cursor: default; }
+  .multi-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase; }
+
+  .tf-row { display: flex; gap: 0.75rem; }
+  .tf-btn { flex: 1; padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.18s; }
+  .tf-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(245,158,11,0.06); }
+  .tf-btn.correct { border-color: var(--correct); background: rgba(74,222,128,0.07); color: var(--correct); }
+  .tf-btn.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.07); color: var(--wrong); }
+  .tf-btn:disabled { cursor: default; }
+
+  .feedback { margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: 10px; font-size: 0.92rem; line-height: 1.65; display: none; }
+  .feedback.show { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  .feedback.correct-fb { background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.22); }
+  .feedback.wrong-fb { background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.22); }
+  .feedback code { font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.06); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.82em; }
+
+  .nav-row { display: flex; gap: 0.75rem; margin-top: 1.3rem; flex-wrap: wrap; }
+  .btn { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.84rem; padding: 0.62rem 1.35rem; border-radius: 8px; border: none; cursor: pointer; transition: all 0.18s; }
+  .btn-primary { background: var(--accent); color: #080b0f; }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface3); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--muted); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .section-intro { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; animation: slideUp 0.35s ease both; }
+  .section-intro h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 0.7rem; color: var(--accent); }
+  .section-intro p { color: var(--muted); line-height: 1.7; margin-bottom: 0.4rem; font-size: 0.95rem; }
+  .key-terms { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+  .term-chip { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; padding: 0.28rem 0.65rem; border-radius: 99px; background: var(--surface3); border: 1px solid var(--border); color: var(--accent3); }
+
+  .deficiency-panel { background: var(--surface); border: 1px solid rgba(248,113,113,0.25); border-radius: 16px; padding: 1.3rem 1.5rem; margin-top: 1.5rem; }
+  .deficiency-panel h3 { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--wrong); margin-bottom: 0.9rem; font-size: 0.95rem; }
+  .def-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .def-item:last-child { border-bottom: none; }
+  .def-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--wrong); flex-shrink: 0; }
+  .def-topic { flex: 1; } .def-count { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+
+  .complete-screen { text-align: center; padding: 3rem 1rem; animation: slideUp 0.4s ease both; }
+  .big-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 5rem; line-height: 1; background: linear-gradient(135deg, var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .grade-label { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.16em; color: var(--muted); margin: 0.5rem 0 2rem; text-transform: uppercase; }
+  .readiness-bar-wrap { max-width: 400px; margin: 0 auto 2rem; }
+  .readiness-bar-wrap .label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-bottom: 0.4rem; }
+  .readiness-bar { height: 7px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .readiness-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent3)); transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .remediate-section { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.4rem; margin-top: 1.5rem; text-align: left; }
+  .remediate-section h4 { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--accent3); margin-bottom: 0.7rem; }
+  .rem-item { padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; display: flex; gap: 0.7rem; }
+  .rem-item:last-child { border-bottom: none; }
+  .rem-arrow { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 0.5rem 0; }
+  th { background: var(--surface3); padding: 0.45rem 0.7rem; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+  td { padding: 0.42rem 0.7rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-label">⚡ Orion Mode · Round 3 · Self-Contained</div>
+    <h1>Relational Model<br>Exam Prep · v3</h1>
+    <p>all context embedded · no slide cross-referencing · adaptive remediation</p>
+  </div>
+  <div class="dashboard">
+    <div class="stat-card stat-correct"><div class="num" id="stat-correct">12</div><div class="lbl">Correct</div></div>
+    <div class="stat-card stat-wrong"><div class="num" id="stat-wrong">3</div><div class="lbl">Incorrect</div></div>
+    <div class="stat-card stat-score"><div class="num" id="stat-score">80%</div><div class="lbl">Score</div></div>
+    <div class="stat-card stat-left"><div class="num" id="stat-left">16</div><div class="lbl">Remaining</div></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta"><span id="progress-label">Section 4/7: Functional Dependencies</span><span id="progress-pct">48%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 48%;"></div></div>
+  </div>
+  <div id="main-content">
+    <div class="section-badge"><span class="section-dot"></span>Functional Dependencies · Full FD vs Partial</div>
+    <div class="q-card " id="q-card">
+      <div class="q-type">Multiple Choice</div>
+      <div class="q-text"><div class="context-box"><span class="ctx-label">Relation</span>
+<code>TRANSCRIPT(SID, Fname, Lname, Course#, CourseName, DeptCode, DeptName, Grade)</code><br><br>
+Key: <code>(SID, Course#)</code><br><br>
+FD1: <code>SID → Fname, Lname</code> (partial)<br>
+FD2: <code>Course# → CourseName, DeptCode</code> (partial)<br>
+FD3: <code>SID, Course# → Grade</code>
+</div>
+Classify FD3:</div>
+      <div class="options"><button class="opt-btn" id="opt-0" onclick="selectMCQ(0)"><span class="opt-letter">A.</span><span>Partial FD — only part of the key is on the left</span></button><button class="opt-btn" id="opt-1" onclick="selectMCQ(1)"><span class="opt-letter">B.</span><span>Transitive FD — Grade is non-prime</span></button><button class="opt-btn" id="opt-2" onclick="selectMCQ(2)"><span class="opt-letter">C.</span><span>Full FD — the entire composite key determines Grade</span></button><button class="opt-btn" id="opt-3" onclick="selectMCQ(3)"><span class="opt-letter">D.</span><span>Not a functional dependency — Grade depends on other factors</span></button></div>
+      <div class="feedback  " id="feedback">✅ <strong>Full FD.</strong> A full FD is one where X is a key. Here X = (SID, Course#), which is the entire composite key. Grade is determined by knowing both the student and the course — the whole key. This is the only full FD in TRANSCRIPT.</div>
+      <div class="nav-row" id="nav-row"></div>
+    </div>
+    <div class="deficiency-panel"><h3>⚠️ Areas to Watch</h3><div class="def-item"><div class="def-dot"></div><div class="def-topic">Identifying Superkeys</div><div class="def-count">1 miss</div></div><div class="def-item"><div class="def-dot"></div><div class="def-topic">Delete Cascade Risk</div><div class="def-count">1 miss</div></div><div class="def-item"><div class="def-dot"></div><div class="def-topic">Reading FDs from a Table</div><div class="def-count">1 miss</div></div></div></div>
+</div>
+
+<script>
+const sections = [
+
+  // ══════════════════════════════════
+  // 1. RELATIONAL DATA MODEL
+  // ══════════════════════════════════
+  {
+    id:'relational-model', title:'Relational Data Model', icon:'🗄️',
+    intro:`Tests your ability to apply the four relational constraints to real insert, update, and delete scenarios using the Company DB schema. Everything you need is embedded in each question.`,
+    terms:['key constraint','entity integrity','referential integrity','domain constraint','insert','update','delete'],
+    questions:[
+      {
+        id:'rm1', type:'mcq', topic:'Insert — Duplicate PK',
+        q:`The EMPLOYEE table has this schema and primary key:
+<div class="context-box"><span class="ctx-label">Schema</span>
+<code>EMPLOYEE(Fname, Minit, Lname, Ssn, Bdate, Address, Sex, Salary, Super_ssn, Dno)</code><br>
+Primary key: <code>Ssn</code>
+</div>
+A new tuple is inserted with <code>Ssn = 333445555</code>. Franklin Wong already has that SSN in the table. Which constraint is violated?`,
+        opts:[
+          'Entity integrity — Ssn values must come from a defined domain',
+          'Key constraint — primary key values must be unique across all tuples',
+          'Referential integrity — Ssn must reference another table',
+          'Domain constraint — 333445555 is not a valid SSN format'
+        ],
+        ans:1,
+        fb:`✅ <strong>Key constraint.</strong> The primary key must be unique — no two tuples can share the same Ssn. Inserting a duplicate PK value directly violates the key constraint. Entity integrity would apply if Ssn were NULL, not if it were a duplicate.`
+      },
+      {
+        id:'rm2', type:'mcq', topic:'Insert — Null PK Component',
+        q:`Consider inserting into WORKS_ON:
+<div class="context-box"><span class="ctx-label">Schema</span>
+<code>WORKS_ON(Essn, Pno, Hours)</code><br>
+Primary key: <code>(Essn, Pno)</code> — composite<br>
+FK: <code>WORKS_ON.Pno → PROJECT.Pnumber</code>
+</div>
+The tuple <code>&lt;123456789, NULL, 10&gt;</code> is inserted. Which constraint does the NULL value for <code>Pno</code> violate?`,
+        opts:[
+          'Referential integrity — NULL cannot match any PROJECT.Pnumber',
+          'Domain constraint — Pno must be a positive integer',
+          'Entity integrity — Pno is part of the primary key and cannot be NULL',
+          'Key constraint — (123456789, NULL) duplicates an existing key'
+        ],
+        ans:2,
+        fb:`✅ <strong>Entity integrity.</strong> Pno is part of the composite primary key (Essn, Pno). The entity integrity constraint states that no attribute of a primary key may be NULL. Even though Pno is also a FK, the entity integrity violation takes priority here.`
+      },
+      {
+        id:'rm3', type:'tf', topic:'Delete — Which Constraint?',
+        q:`<strong>True or False:</strong> Deleting a tuple from the EMPLOYEE table can only violate the referential integrity constraint — not the key, entity integrity, or domain constraints.`,
+        ans:true,
+        fb:`✅ <strong>True.</strong> When you delete a tuple, you cannot create a duplicate PK, you cannot produce a NULL PK, and you cannot introduce an out-of-domain value. The only risk is that other tables (like DEPENDENT or WORKS_ON) may have foreign keys pointing to the deleted employee's SSN — leaving dangling references.`
+      },
+      {
+        id:'rm4', type:'mcq', topic:'Update — No Violation',
+        q:`An update is run on the EMPLOYEE table:
+<div class="context-box"><span class="ctx-label">Operation</span>
+Update the <code>Salary</code> of the employee with <code>Ssn = 999887777</code> to <code>28000</code>.<br>
+Salary has domain: positive numeric value.
+</div>
+Which constraints are violated?`,
+        opts:[
+          'Key constraint — changing salary may cause duplicates',
+          'Referential integrity — Salary is referenced by other tables',
+          'Domain constraint — 28000 may be out of range',
+          'No constraints are violated'
+        ],
+        ans:3,
+        fb:`✅ <strong>No constraints violated.</strong> Salary is a non-key, non-FK attribute. Updating it to a valid domain value (28000 is a valid positive number) does not create a duplicate PK, does not affect any FK, and stays within the domain. This is a clean, constraint-safe update.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 2. KEYS & SUPERKEYS
+  // ══════════════════════════════════
+  {
+    id:'keys', title:'Keys & Superkeys', icon:'🔑',
+    intro:`Uses the BankBranch and ClinicVisit schemas with all context embedded. Focus on minimality, prime vs. non-prime attributes, and the precise difference between a key and a superkey.`,
+    terms:['candidate key','primary key','superkey','minimality','prime attribute','non-prime attribute'],
+    questions:[
+      {
+        id:'k1', type:'mcq', topic:'Minimality',
+        q:`Given:
+<div class="context-box"><span class="ctx-label">Relation</span>
+<code>BankBranch(BranchID, MgrSSN, City, State, Zip)</code><br>
+Both <code>BranchID</code> and <code>MgrSSN</code> are individually unique for every branch.
+</div>
+Why is <code>(BranchID, MgrSSN)</code> a <strong>superkey but NOT a key</strong>?`,
+        opts:[
+          'Because it contains more than two attributes',
+          'Because neither BranchID nor MgrSSN is unique on its own',
+          'Because BranchID alone already uniquely identifies each branch — adding MgrSSN violates minimality',
+          'Because superkeys and keys are the same thing'
+        ],
+        ans:2,
+        fb:`✅ <strong>Minimality.</strong> A key must be unique AND minimal — no proper subset can also be unique. BranchID alone is already a valid key, so (BranchID, MgrSSN) has a redundant attribute. It satisfies uniqueness but fails minimality, making it a superkey only.`
+      },
+      {
+        id:'k2', type:'multi', topic:'Identifying Superkeys',
+        q:`Given <code>BankBranch(BranchID, MgrSSN, City, State, Zip)</code> where BranchID and MgrSSN are each individually unique. Which of the following are valid <strong>superkeys</strong>? (Select all that apply)`,
+        opts:[
+          'BranchID',
+          'MgrSSN',
+          '(BranchID, City)',
+          '(BranchID, MgrSSN, City, State, Zip)',
+          '(City, State)'
+        ],
+        ans:[0,1,2,3],
+        fb:`✅ <strong>A, B, C, D</strong> are all superkeys — each contains at least one of the two unique identifiers (BranchID or MgrSSN). <strong>(City, State) is NOT</strong> a superkey: multiple branches can share the same city and state, so this pair cannot guarantee uniqueness.`
+      },
+      {
+        id:'k3', type:'mcq', topic:'Prime vs Non-prime',
+        q:`<div class="context-box"><span class="ctx-label">Relation</span>
+<code>ClinicVisit(visitID, patientID, PLname, InsuranceNr, doctorID, DLname, diagnosis, Date, Time)</code><br><br>
+Candidate key 1: <code>visitID</code><br>
+Candidate key 2: <code>(patientID, doctorID, Date, Time)</code>
+</div>
+Which of the following is a <strong>non-prime</strong> attribute?`,
+        opts:['visitID','patientID','doctorID','diagnosis'],
+        ans:3,
+        fb:`✅ <strong>diagnosis</strong> is non-prime — it appears in neither candidate key. visitID is in key 1; patientID, doctorID, Date, and Time are all in key 2. Non-prime attributes in ClinicVisit: PLname, InsuranceNr, DLname, and diagnosis.`
+      },
+      {
+        id:'k4', type:'tf', topic:'Key Definition',
+        q:`<strong>True or False:</strong> A key must satisfy both uniqueness and minimality, while a superkey only needs to satisfy uniqueness. Therefore, every key is a superkey, but not every superkey is a key.`,
+        ans:true,
+        fb:`✅ <strong>True.</strong> This is the core distinction. Keys are minimal superkeys. All keys are superkeys by definition — but a superkey becomes a key only when no proper subset of it is also a superkey.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 3. RELATIONAL CONSTRAINTS
+  // ══════════════════════════════════
+  {
+    id:'constraints', title:'Relational Constraints', icon:'🔒',
+    intro:`All Company DB foreign key relationships are embedded inline. Questions test FK direction, self-referencing keys, and which operations can violate which constraints.`,
+    terms:['R.FK → S.PK','entity integrity','referential integrity','key constraint','domain constraint','self-referencing FK'],
+    questions:[
+      {
+        id:'c1', type:'mcq', topic:'FK Direction',
+        q:`Foreign keys are written as <code>R.FK → S.PK</code> — the table containing the FK on the left, the referenced table on the right. Which correctly states the relationship between DEPARTMENT and EMPLOYEE for the manager field?`,
+        opts:[
+          'EMPLOYEE.Ssn → DEPARTMENT.Mgr_ssn',
+          'DEPARTMENT.Mgr_ssn → EMPLOYEE.Ssn',
+          'DEPARTMENT.Dnumber → EMPLOYEE.Dno',
+          'EMPLOYEE.Dno → DEPARTMENT.Mgr_ssn'
+        ],
+        ans:1,
+        fb:`✅ <strong>DEPARTMENT.Mgr_ssn → EMPLOYEE.Ssn.</strong> Mgr_ssn lives in DEPARTMENT (the FK side) and references Ssn in EMPLOYEE (the PK side). The direction always flows from the table that holds the foreign key toward the table that holds the referenced primary key.`
+      },
+      {
+        id:'c2', type:'multi', topic:'Company DB FK List',
+        q:`The Company DB has these relationships. Which of the following FK statements are correct? (Select all that apply)
+<div class="context-box"><span class="ctx-label">Company DB Tables</span>
+EMPLOYEE, DEPARTMENT, DEPT_LOCATIONS, PROJECT, WORKS_ON, DEPENDENT
+</div>`,
+        opts:[
+          'EMPLOYEE.Dno → DEPARTMENT.Dnumber',
+          'EMPLOYEE.Super_ssn → EMPLOYEE.Ssn',
+          'WORKS_ON.Pno → PROJECT.Pnumber',
+          'DEPENDENT.Essn → DEPARTMENT.Dnumber',
+          'DEPT_LOCATIONS.Dnumber → DEPARTMENT.Dnumber'
+        ],
+        ans:[0,1,2,4],
+        fb:`✅ <strong>A, B, C, E</strong> are all correct. <strong>Option D is wrong</strong> — DEPENDENT.Essn references EMPLOYEE.Ssn, not DEPARTMENT. Dependents belong to employees. The correct statement is: <code>DEPENDENT.Essn → EMPLOYEE.Ssn</code>.`
+      },
+      {
+        id:'c3', type:'mcq', topic:'Self-referencing FK',
+        q:`The Company DB includes this foreign key:
+<div class="context-box"><span class="ctx-label">Foreign Key</span>
+<code>EMPLOYEE.Super_ssn → EMPLOYEE.Ssn</code>
+</div>
+In the EMPLOYEE table data, the top-level manager (James Borg) has <code>Super_ssn = NULL</code>. Why is this allowed without violating entity integrity?`,
+        opts:[
+          'Entity integrity does not apply to foreign key attributes',
+          'NULL is always permitted in any attribute',
+          'Super_ssn is not part of the primary key — entity integrity only protects PK attributes from being NULL',
+          'James Borg is a special-case exception defined by the schema'
+        ],
+        ans:2,
+        fb:`✅ <strong>Entity integrity only protects primary key attributes.</strong> Super_ssn is a non-key attribute (and a FK). The rule is: primary key values cannot be NULL. Non-key attributes like Super_ssn may be NULL when the value is legitimately absent — here, the top-level manager simply has no supervisor.`
+      },
+      {
+        id:'c4', type:'mcq', topic:'Delete Cascade Risk',
+        q:`A developer deletes the DEPARTMENT tuple where <code>Dnumber = 5</code> (Research dept). Which tables contain foreign keys that directly reference <code>DEPARTMENT.Dnumber</code> and would be affected?`,
+        opts:[
+          'Only EMPLOYEE',
+          'EMPLOYEE and DEPT_LOCATIONS only',
+          'EMPLOYEE, DEPT_LOCATIONS, and PROJECT',
+          'All six tables in the Company DB'
+        ],
+        ans:2,
+        fb:`✅ <strong>EMPLOYEE, DEPT_LOCATIONS, and PROJECT</strong> all have direct FKs pointing to DEPARTMENT.Dnumber: <code>EMPLOYEE.Dno</code>, <code>DEPT_LOCATIONS.Dnumber</code>, and <code>PROJECT.Dnum</code>. WORKS_ON references PROJECT (not DEPARTMENT directly); DEPENDENT references EMPLOYEE. Only the three listed tables are directly affected by deleting a department.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 4. FUNCTIONAL DEPENDENCIES
+  // ══════════════════════════════════
+  {
+    id:'functional-deps', title:'Functional Dependencies', icon:'⚡',
+    intro:`All relation instances and FD sets are provided inline. Questions cover reading FDs from a table, classifying partial/transitive/full FDs, and applying the splitting rule.`,
+    terms:['functional dependency','partial FD','full FD','transitive FD','determinant','splitting rule'],
+    questions:[
+      {
+        id:'fd1', type:'mcq', topic:'Reading FDs from a Table',
+        q:`Consider this relation instance:
+<br><br>
+<table>
+<tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td><td>3</td></tr>
+<tr><td>1</td><td>3</td><td>3</td><td>5</td><td>3</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td>4</td><td>3</td></tr>
+<tr><td>3</td><td>4</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>3</td><td>2</td></tr>
+</table><br>
+Does <strong>C → A</strong> hold in this instance?`,
+        opts:[
+          'Yes — every C value maps to a unique A value',
+          'No — C=3 appears in rows 1, 2, and 4 where A=1, 1, and 3 respectively',
+          'No — C=4 appears with multiple A values',
+          'Yes — C uniquely identifies every row'
+        ],
+        ans:1,
+        fb:`✅ <strong>C→A does not hold.</strong> C=3 appears three times: rows 1 and 2 have A=1, but row 4 has A=3. Same C value mapping to different A values is a direct violation of the FD definition. A functional dependency X→Y requires that every occurrence of the same X value must have the same Y value.`
+      },
+      {
+        id:'fd2', type:'mcq', topic:'FD Classification — Partial',
+        q:`<div class="context-box"><span class="ctx-label">Relation</span>
+<code>ClinicVisit(visitID, patientID, PLname, InsuranceNr, doctorID, DLname, diagnosis, Date, Time)</code><br><br>
+Keys: <code>visitID</code> and <code>(patientID, doctorID, Date, Time)</code><br><br>
+FD: <code>patientID → PLname, InsuranceNr</code>
+</div>
+Classify this FD:`,
+        opts:[
+          'Full FD — patientID alone is a complete key',
+          'Partial FD — patientID is only part of the composite key (patientID, doctorID, Date, Time)',
+          'Transitive FD — PLname and InsuranceNr are non-prime',
+          'Trivial FD — the right side is a subset of the left side'
+        ],
+        ans:1,
+        fb:`✅ <strong>Partial FD.</strong> patientID is one attribute of the composite key (patientID, doctorID, Date, Time). PLname and InsuranceNr depend on only part of that key — not the whole key. This partial dependency violates 2NF.`
+      },
+      {
+        id:'fd3', type:'mcq', topic:'FD Classification — Transitive',
+        q:`<div class="context-box"><span class="ctx-label">Relation</span>
+<code>TRANSCRIPT(SID, Fname, Lname, Course#, CourseName, DeptCode, DeptName, Grade)</code><br><br>
+Key: <code>(SID, Course#)</code><br><br>
+FD: <code>DeptCode → DeptName</code>
+</div>
+Classify this FD:`,
+        opts:[
+          'Partial FD — DeptCode is part of the key',
+          'Full FD — DeptCode uniquely determines DeptName',
+          'Transitive FD — both DeptCode and DeptName are non-prime attributes',
+          'Not a valid FD in this relation'
+        ],
+        ans:2,
+        fb:`✅ <strong>Transitive FD.</strong> A transitive FD is one where both X and Y are non-prime attributes. DeptCode and DeptName neither appear in the key (SID, Course#), making them both non-prime. The dependency chain is: (SID, Course#) → DeptCode → DeptName.`
+      },
+      {
+        id:'fd4', type:'mcq', topic:'Full FD vs Partial',
+        q:`<div class="context-box"><span class="ctx-label">Relation</span>
+<code>TRANSCRIPT(SID, Fname, Lname, Course#, CourseName, DeptCode, DeptName, Grade)</code><br><br>
+Key: <code>(SID, Course#)</code><br><br>
+FD1: <code>SID → Fname, Lname</code> (partial)<br>
+FD2: <code>Course# → CourseName, DeptCode</code> (partial)<br>
+FD3: <code>SID, Course# → Grade</code>
+</div>
+Classify FD3:`,
+        opts:[
+          'Partial FD — only part of the key is on the left',
+          'Transitive FD — Grade is non-prime',
+          'Full FD — the entire composite key determines Grade',
+          'Not a functional dependency — Grade depends on other factors'
+        ],
+        ans:2,
+        fb:`✅ <strong>Full FD.</strong> A full FD is one where X is a key. Here X = (SID, Course#), which is the entire composite key. Grade is determined by knowing both the student and the course — the whole key. This is the only full FD in TRANSCRIPT.`
+      },
+      {
+        id:'fd5', type:'tf', topic:'Splitting Rule',
+        q:`<strong>True or False:</strong> The FD <code>AB → CD</code> can be split into <code>AB → C</code> and <code>AB → D</code>, and both resulting FDs are valid.`,
+        ans:true,
+        fb:`✅ <strong>True — the splitting rule.</strong> You can always decompose the right-hand side of an FD into individual attributes. AB→C and AB→D are each valid FDs implied by AB→CD. The combining rule works in reverse: if both hold separately, AB→CD also holds. Note: you cannot split the left-hand side — AB→C does not imply A→C.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 5. ATTRIBUTE CLOSURE
+  // ══════════════════════════════════
+  {
+    id:'closure', title:'Attribute Closure', icon:'🔗',
+    intro:`The FD set is provided in every question. Work through each closure step by step — start with the given attributes, then repeatedly apply any FD whose left side is fully contained in your current set.`,
+    terms:['closure algorithm','X+','split FDs first','candidate key detection','superkey'],
+    questions:[
+      {
+        id:'cl1', type:'mcq', topic:'Basic Closure',
+        q:`<div class="context-box"><span class="ctx-label">R(A, B, C, D, E, F) — FD Set</span>
+AB → C<br>
+BC → AD<br>
+D → E<br>
+CF → B
+</div>
+Compute <strong>{A, B}⁺</strong>:`,
+        opts:['{A, B, C}', '{A, B, C, D}', '{A, B, C, D, E}', '{A, B, C, D, E, F}'],
+        ans:2,
+        fb:`✅ <strong>{A,B,C,D,E}.</strong> Step through: {A,B} → AB→C fires (add C) → {A,B,C} → BC→AD fires (add D; A already present) → {A,B,C,D} → D→E fires (add E) → {A,B,C,D,E}. CF→B requires F, which is never added, so it never fires. F is unreachable from {A,B}.`
+      },
+      {
+        id:'cl2', type:'mcq', topic:'Closure — Exercise',
+        q:`<div class="context-box"><span class="ctx-label">R(A, B, C, D, E, F) — FD Set</span>
+AB → C<br>
+BC → AD<br>
+D → E<br>
+CF → B
+</div>
+Compute <strong>{C, F}⁺</strong>:`,
+        opts:['{C, F, B}', '{B, C, D, E, F}', '{A, B, C, D, F}', '{A, B, C, D, E, F}'],
+        ans:3,
+        fb:`✅ <strong>{A,B,C,D,E,F}</strong> — all attributes! Step through: {C,F} → CF→B fires (add B) → {B,C,F} → BC→AD fires (add A,D) → {A,B,C,D,F} → D→E fires (add E) → {A,B,C,D,E,F}. Since {C,F}⁺ = all 6 attributes, (C,F) is a superkey. And since neither C alone nor F alone can reach all attributes, it's also a candidate key.`
+      },
+      {
+        id:'cl3', type:'tf', topic:'Superkey Test',
+        q:`<div class="context-box"><span class="ctx-label">R(A, B, C, D, E, F) — FD Set</span>
+AB → C &nbsp; BC → AD &nbsp; D → E &nbsp; CF → B
+</div>
+{A,B}⁺ = {A,B,C,D,E}. <strong>True or False:</strong> (A,B) is a candidate key of R(A,B,C,D,E,F).`,
+        ans:false,
+        fb:`✅ <strong>False.</strong> {A,B}⁺ = {A,B,C,D,E} — but F is missing. A candidate key must determine <em>all</em> attributes of the relation. Since F is not in the closure of {A,B}, this pair cannot uniquely identify every tuple and is therefore not a superkey or candidate key.`
+      },
+      {
+        id:'cl4', type:'mcq', topic:'Closure Algorithm — Step 1',
+        q:`Before running the closure algorithm on a set of FDs, Step 1 says to split any FDs that have multiple attributes on the right-hand side. For example, <code>BC → AD</code> becomes two FDs. What are they?`,
+        opts:[
+          'B → A and C → D',
+          'BC → A and BC → D',
+          'B → AD and C → AD',
+          'A → BC and D → BC'
+        ],
+        ans:1,
+        fb:`✅ <strong>BC→A and BC→D.</strong> Splitting only affects the right-hand side — the left side stays intact. BC→AD becomes BC→A and BC→D. You cannot split the left side: BC→A does NOT become B→A or C→A. The closure algorithm then applies each single-output FD one at a time.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 6. NORMAL FORMS
+  // ══════════════════════════════════
+  {
+    id:'normal-forms', title:'Normal Forms (1NF → 3NF)', icon:'📐',
+    intro:`Uses the ClinicVisit and TRANSCRIPT normalization exercises with all FDs embedded. Questions test current normal form identification, the reason for each violation, and correct 3NF decomposition.`,
+    terms:['1NF','2NF','3NF','BCNF','partial FD','transitive FD','decomposition','Step 2'],
+    questions:[
+      {
+        id:'nf1', type:'mcq', topic:'Why Not 2NF',
+        q:`<div class="context-box"><span class="ctx-label">TRANSCRIPT</span>
+<code>TRANSCRIPT(SID, Fname, Lname, Course#, CourseName, DeptCode, DeptName, Grade)</code><br><br>
+Key: <code>(SID, Course#)</code><br>
+FD1: <code>SID → Fname, Lname</code><br>
+FD2: <code>Course# → CourseName, DeptCode</code><br>
+FD3: <code>DeptCode → DeptName</code>
+</div>
+TRANSCRIPT is in 1NF. Why does it fail 2NF?`,
+        opts:[
+          'Because DeptCode → DeptName is a transitive FD between two non-prime attributes',
+          'Because SID → Fname, Lname is a partial FD — Fname and Lname depend on only part of the composite key',
+          'Because Grade is not determined by the full key',
+          'Because DeptName appears in no functional dependency'
+        ],
+        ans:1,
+        fb:`✅ <strong>Partial FD.</strong> 2NF requires every non-prime attribute to be fully dependent on each candidate key. SID alone determines Fname and Lname, but SID is only half of the composite key (SID, Course#). This partial dependency on a key subset is precisely what 2NF forbids.`
+      },
+      {
+        id:'nf2', type:'mcq', topic:'3NF Decomposition',
+        q:`<div class="context-box"><span class="ctx-label">TRANSCRIPT — FDs</span>
+Key: <code>(SID, Course#)</code><br>
+FD1: <code>SID → Fname, Lname</code> (partial)<br>
+FD2: <code>Course# → CourseName, DeptCode</code> (partial)<br>
+FD3: <code>DeptCode → DeptName</code> (transitive)
+</div>
+Which decomposition correctly normalizes TRANSCRIPT to 3NF?`,
+        opts:[
+          'STUDENT(SID, Fname, Lname), COURSE(Course#, CourseName, DeptCode), DEPT(DeptCode, DeptName), ENROLLMENT(SID, Course#, Grade)',
+          'STUDENT(SID, Fname, Lname, Grade), COURSE(Course#, CourseName, DeptCode, DeptName)',
+          'TRANSCRIPT(SID, Course#, Grade), NAMES(SID, Fname, Lname, CourseName, DeptName)',
+          'COURSE(Course#, CourseName, DeptCode, DeptName), ENROLLMENT(SID, Course#, Fname, Lname, Grade)'
+        ],
+        ans:0,
+        fb:`✅ <strong>Option A</strong> is correct. Each violating FD gets its own relation: STUDENT removes FD1's partial dependency, COURSE removes FD2's partial dependency, DEPT removes FD3's transitive dependency. ENROLLMENT preserves the original key (SID, Course#) with Grade — this is the critical Step 2 that must never be skipped.`
+      },
+      {
+        id:'nf3', type:'tf', topic:'Step 2 Rule',
+        q:`<strong>True or False:</strong> When normalizing to 3NF, after creating new relations for each violating FD, you must also create a relation containing the original primary key — even if it already appears elsewhere in the decomposition.`,
+        ans:true,
+        fb:`✅ <strong>True — Step 2 is critical and cannot be skipped.</strong> Without preserving the original key in its own relation, you may lose the ability to reconstruct the original data through joins (lossless join property). For TRANSCRIPT, ENROLLMENT(SID, Course#, Grade) ensures the original composite key survives the decomposition.`
+      },
+      {
+        id:'nf4', type:'mcq', topic:'3NF vs BCNF',
+        q:`The formal 3NF definition states: for every FD X→A in relation R, either (a) X is a superkey of R, or (b) A is a prime attribute. How does BCNF differ?`,
+        opts:[
+          'BCNF is less strict — it adds condition (b) to allow more FDs',
+          'BCNF removes condition (b) — every FD must have a superkey on the left with no exceptions',
+          'BCNF and 3NF are equivalent for relations with a single candidate key',
+          'BCNF only applies to relations with more than three attributes'
+        ],
+        ans:1,
+        fb:`✅ <strong>BCNF removes condition (b).</strong> In 3NF, a FD X→A is allowed even when X is not a superkey, as long as A is prime. BCNF is stricter: X must always be a superkey, period. This means every BCNF relation is in 3NF, but not every 3NF relation is in BCNF.`
+      },
+      {
+        id:'nf5', type:'mcq', topic:'ClinicVisit — Normal Form',
+        q:`<div class="context-box"><span class="ctx-label">ClinicVisit</span>
+<code>ClinicVisit(visitID, patientID, PLname, InsuranceNr, doctorID, DLname, diagnosis, Date, Time)</code><br><br>
+Keys: <code>visitID</code> and <code>(patientID, doctorID, Date, Time)</code><br>
+FD1: <code>patientID → PLname, InsuranceNr</code><br>
+FD2: <code>doctorID → DLname</code><br>
+FD3: <code>visitID → patientID, doctorID, diagnosis, Date, Time</code>
+</div>
+What is the <strong>highest</strong> normal form ClinicVisit currently satisfies?`,
+        opts:['Not in 1NF — attributes are not atomic','1NF only — partial FDs exist','2NF — no partial FDs, but transitive FDs exist','3NF — all FDs satisfy the 3NF definition'],
+        ans:1,
+        fb:`✅ <strong>1NF only.</strong> FD1 and FD2 are both partial FDs — patientID and doctorID are each only part of the composite key (patientID, doctorID, Date, Time). Any partial FD immediately rules out 2NF. The relation is 1NF because all attributes are atomic, but the partial dependencies prevent it from reaching 2NF.`
+      }
+    ]
+  },
+
+  // ══════════════════════════════════
+  // 7. ER MODELING
+  // ══════════════════════════════════
+  {
+    id:'er-model', title:'ER Modeling', icon:'🗺️',
+    intro:`All entity schemas, relationships, cardinalities, and assumptions for the Mail Order DB are embedded inline. No need to reference an external diagram.`,
+    terms:['entity','relationship','cardinality','1:N','M:N','total participation','partial participation','relationship attribute'],
+    questions:[
+      {
+        id:'er1', type:'mcq', topic:'Entity Attributes',
+        q:`The Mail Order DB has four entities. Their attributes are:
+<div class="context-box"><span class="ctx-label">Mail Order Entities</span>
+<strong>CUSTOMER:</strong> CID (key), Fname, Lname, Zip<br>
+<strong>ORDER:</strong> ONUM (key), ReceiptDate, ShipDate, ExpShipDate<br>
+<strong>EMPLOYEE:</strong> EID (key), Fname, Lname, Zip<br>
+<strong>PARTS:</strong> PNUM (key), Name, Price, QtyinStock
+</div>
+A developer wants to store how many of each part appear in a specific order. Where should the <code>Quantity</code> attribute live?`,
+        opts:[
+          'On the PARTS entity — parts have quantities',
+          'On the ORDER entity — orders have quantities',
+          'On the CONTAINS relationship between ORDER and PARTS',
+          'In a separate QUANTITY entity'
+        ],
+        ans:2,
+        fb:`✅ <strong>On the CONTAINS relationship.</strong> Quantity describes a specific pairing — how many of a given part appear in a given order. It has no meaning for a part alone (that would be QtyinStock) or for an order alone. Attributes that only make sense in the context of a relationship instance are <em>relationship attributes</em>.`
+      },
+      {
+        id:'er2', type:'mcq', topic:'Cardinality — MAKES',
+        q:`<div class="context-box"><span class="ctx-label">Mail Order Relationships</span>
+CUSTOMER —[MAKES]— ORDER —[TAKEN_BY]— EMPLOYEE<br>
+ORDER —[CONTAINS]— PARTS<br><br>
+Assumption: Each customer must make at least one order. Each order belongs to exactly one customer.
+</div>
+What is the cardinality ratio of the <strong>MAKES</strong> relationship?`,
+        opts:['1:1 — one customer, one order','M:N — many customers, many orders','1:N — one customer makes many orders; each order belongs to one customer','N:1 — many customers share each order'],
+        ans:2,
+        fb:`✅ <strong>1:N.</strong> One customer can place many orders (the N side), but each order is placed by exactly one customer (the 1 side). The 1 is on the CUSTOMER side, the N on the ORDER side of the MAKES relationship.`
+      },
+      {
+        id:'er3', type:'mcq', topic:'Cardinality — CONTAINS',
+        q:`<div class="context-box"><span class="ctx-label">CONTAINS Relationship</span>
+Between ORDER and PARTS.<br>
+One order can contain many different parts.<br>
+One part can appear in many different orders.
+</div>
+What is the cardinality ratio of <strong>CONTAINS</strong>?`,
+        opts:['1:1','1:N','N:1','M:N'],
+        ans:3,
+        fb:`✅ <strong>M:N.</strong> Orders can contain multiple parts AND parts can appear in multiple orders. This is a many-to-many relationship. In the relational schema, an M:N relationship always maps to a new junction table — here, that table would include ONUM, PNUM, and Quantity.`
+      },
+      {
+        id:'er4', type:'multi', topic:'Participation Constraints',
+        q:`The Mail Order DB has three stated assumptions about participation. Which are they? (Select all that apply)`,
+        opts:[
+          'Each customer must make at least one order (total participation)',
+          'An employee may not take any order (partial participation)',
+          'A part may not be in any order (partial participation)',
+          'Each order must contain at least one part (total participation)',
+          'Every employee must be assigned to at least one customer'
+        ],
+        ans:[0,1,2],
+        fb:`✅ <strong>A, B, C</strong> are the three assumptions. (A) Total participation of CUSTOMER in MAKES — every customer has at least one order. (B) Partial participation of EMPLOYEE in TAKEN_BY — an employee might not have taken any orders. (C) Partial participation of PARTS in CONTAINS — a part might not be in any current order. Options D and E are not stated assumptions.`
+      },
+      {
+        id:'er5', type:'mcq', topic:'ER Design Steps',
+        q:`ER design follows a defined sequence of five steps. Put these steps in the correct order:
+<div class="context-box"><span class="ctx-label">Steps (shuffled)</span>
+(i) Specify relationship constraints<br>
+(ii) Identify entity types<br>
+(iii) State assumptions<br>
+(iv) Remove redundant attributes<br>
+(v) Identify relationship types
+</div>`,
+        opts:[
+          '(ii) → (v) → (iv) → (i) → (iii)',
+          '(i) → (ii) → (iii) → (iv) → (v)',
+          '(ii) → (iv) → (v) → (i) → (iii)',
+          '(v) → (ii) → (i) → (iv) → (iii)'
+        ],
+        ans:0,
+        fb:`✅ The correct order is: <strong>(ii) Identify entity types → (v) Identify relationship types → (iv) Remove redundant attributes → (i) Specify relationship constraints → (iii) State assumptions.</strong> You must know your entities before you can define relationships between them, clean up attributes, constrain those relationships, and finally document your design decisions as assumptions.`
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+const state = {
+  sectionIdx:-1, questionIdx:0, phase:'start',
+  correct:0, wrong:0, deficiencies:{},
+  answered:false, selectedOpts:new Set(),
+  remediation:false, remediationQueue:[]
+};
+sections.forEach(s => s.questions.forEach(q => { q.sectionTitle = s.title; }));
+const total = sections.reduce((a,s) => a + s.questions.length, 0);
+
+function updateStats() {
+  const done = state.correct + state.wrong;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-wrong').textContent = state.wrong;
+  document.getElementById('stat-score').textContent = done > 0 ? Math.round(state.correct/done*100)+'%' : '—';
+  document.getElementById('stat-left').textContent = Math.max(0, total-done);
+  const pct = Math.round(done/total*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-pct').textContent = pct+'%';
+  document.getElementById('progress-label').textContent =
+    state.remediation ? `🔁 Remediation · ${state.remediationQueue.length - state.questionIdx} left` :
+    state.sectionIdx >= 0 && sections[state.sectionIdx] ? `Section ${state.sectionIdx+1}/${sections.length}: ${sections[state.sectionIdx].title}` :
+    'Ready to begin';
+}
+
+function render() {
+  updateStats();
+  const mc = document.getElementById('main-content');
+  if (state.phase==='start') renderStart(mc);
+  else if (state.phase==='section-intro') renderSectionIntro(mc);
+  else if (state.phase==='question') renderQuestion(mc);
+  else if (state.phase==='complete') renderComplete(mc);
+}
+
+function renderStart(mc) {
+  mc.innerHTML = `<div class="section-intro">
+    <h2>📚 Round 3 — Self-Contained</h2>
+    <p>All schemas, FD sets, and data are embedded directly in each question. No need to reference anything external.</p>
+    <p style="margin-top:0.4rem"><strong>${total} questions</strong> across ${sections.length} sections · Adaptive remediation at the end.</p>
+    <div class="key-terms">${sections.map(s=>`<span class="term-chip">${s.icon} ${s.title}</span>`).join('')}</div>
+    <div class="nav-row" style="margin-top:1.5rem"><button class="btn btn-primary" onclick="startModule()">Begin Round 3 →</button></div>
+  </div>`;
+}
+
+function renderSectionIntro(mc) {
+  const s = sections[state.sectionIdx];
+  mc.innerHTML = `<div class="section-intro">
+    <h2>${s.icon} ${s.title}</h2>
+    <p>${s.intro}</p>
+    <div class="key-terms">${s.terms.map(t=>`<span class="term-chip">${t}</span>`).join('')}</div>
+    <div class="nav-row" style="margin-top:1.5rem"><button class="btn btn-primary" onclick="startSection()">Start Questions →</button></div>
+  </div>`;
+}
+
+function renderQuestion(mc) {
+  const q = getCurrentQuestion();
+  if (!q) { nextSection(); return; }
+  let answerHTML = '';
+  if (q.type==='mcq') {
+    answerHTML = `<div class="options">${q.opts.map((o,i)=>`<button class="opt-btn" id="opt-${i}" onclick="selectMCQ(${i})" ${state.answered?'disabled':''}><span class="opt-letter">${String.fromCharCode(65+i)}.</span><span>${o}</span></button>`).join('')}</div>`;
+  } else if (q.type==='tf') {
+    answerHTML = `<div class="tf-row"><button class="tf-btn" id="opt-true" onclick="selectTF(true)" ${state.answered?'disabled':''}>TRUE</button><button class="tf-btn" id="opt-false" onclick="selectTF(false)" ${state.answered?'disabled':''}>FALSE</button></div>`;
+  } else if (q.type==='multi') {
+    answerHTML = `<div class="multi-hint">✓ Select all that apply — then click Check</div><div class="options">${q.opts.map((o,i)=>`<button class="opt-btn ${state.selectedOpts.has(i)?'selected':''}" id="opt-${i}" onclick="toggleMulti(${i})" ${state.answered?'disabled':''}><span class="opt-letter">${state.selectedOpts.has(i)?'☑':'☐'}</span><span>${o}</span></button>`).join('')}</div>${!state.answered?`<div class="nav-row"><button class="btn btn-primary" onclick="checkMulti()" id="check-btn">Check Answer</button></div>`:''}`;
+  }
+  const fbClass = state.answered?(q._lastCorrect?'correct-fb':'wrong-fb'):'';
+  const cardClass = state.answered?(q._lastCorrect?'answered-correct':'answered-wrong'):'';
+  mc.innerHTML = `
+    <div class="section-badge"><span class="section-dot"></span>${q.sectionTitle} · ${q.topic}</div>
+    <div class="q-card ${cardClass}" id="q-card">
+      <div class="q-type">${q.type==='mcq'?'Multiple Choice':q.type==='tf'?'True / False':'Select All That Apply'}</div>
+      <div class="q-text">${q.q}</div>
+      ${answerHTML}
+      <div class="feedback ${fbClass} ${state.answered?'show':''}" id="feedback">${q.fb||''}</div>
+      <div class="nav-row" id="nav-row">${state.answered?`<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>`:''}</div>
+    </div>
+    ${renderDeficiencies()}`;
+}
+
+function renderDeficiencies() {
+  const defs = Object.entries(state.deficiencies).filter(([,v])=>v>0);
+  if (!defs.length) return '';
+  return `<div class="deficiency-panel"><h3>⚠️ Areas to Watch</h3>${defs.sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<div class="def-item"><div class="def-dot"></div><div class="def-topic">${t}</div><div class="def-count">${c} miss${c>1?'es':''}</div></div>`).join('')}</div>`;
+}
+
+function renderComplete(mc) {
+  const done = state.correct + state.wrong;
+  const score = done > 0 ? Math.round(state.correct/done*100) : 0;
+  const grade = score>=90?'Exam Ready 🎯':score>=80?'Strong 💪':score>=70?'Getting There 📚':'Keep Reviewing 🔄';
+  const defs = Object.entries(state.deficiencies).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const remBlock = defs.length
+    ? `<div class="remediate-section"><h4>🔁 Priority Areas</h4>${defs.map(([t,c])=>`<div class="rem-item"><span class="rem-arrow">→</span><span>Review <strong>${t}</strong> — missed ${c} question${c>1?'s':''}</span></div>`).join('')}</div><div class="nav-row" style="justify-content:center;margin-top:1.5rem"><button class="btn btn-primary" onclick="startRemediation()">🔁 Remediation Round</button><button class="btn btn-secondary" onclick="restartModule()">↺ Restart</button></div>`
+    : `<p style="color:var(--muted);margin-top:1rem">No deficiencies — you know this material cold.</p><div class="nav-row" style="justify-content:center;margin-top:1.5rem"><button class="btn btn-secondary" onclick="restartModule()">↺ Restart</button></div>`;
+  mc.innerHTML = `<div class="complete-screen">
+    <div class="big-score">${score}%</div>
+    <div class="grade-label">${grade}</div>
+    <div class="readiness-bar-wrap">
+      <div class="label"><span>Exam Readiness</span><span>${score}%</span></div>
+      <div class="readiness-bar"><div class="readiness-fill" id="r-fill" style="width:0%"></div></div>
+    </div>
+    <p style="color:var(--muted)">${state.correct} correct · ${state.wrong} incorrect · ${done} answered</p>
+    ${defs.length?`<p style="color:var(--accent2);margin-top:0.6rem;font-size:0.9rem">⚠️ ${defs.length} topic${defs.length>1?'s':''} flagged</p>`:''}
+    ${remBlock}
+  </div>`;
+  setTimeout(()=>{ const f=document.getElementById('r-fill'); if(f) f.style.width=score+'%'; },150);
+}
+
+function getCurrentQuestion() {
+  if (state.remediation) return state.remediationQueue[state.questionIdx]||null;
+  return sections[state.sectionIdx]?.questions[state.questionIdx]||null;
+}
+function selectMCQ(i) {
+  if (state.answered) return;
+  const q=getCurrentQuestion(), correct=i===q.ans;
+  recordAnswer(q,correct);
+  q.opts.forEach((_,j)=>{ const b=document.getElementById(`opt-${j}`); if(j===q.ans) b.classList.add('correct'); else if(j===i&&!correct) b.classList.add('wrong'); b.disabled=true; });
+  showFeedback(correct);
+}
+function selectTF(val) {
+  if (state.answered) return;
+  const q=getCurrentQuestion(), correct=val===q.ans;
+  recordAnswer(q,correct);
+  const tb=document.getElementById('opt-true'), fb2=document.getElementById('opt-false');
+  if (val===true) { tb.classList.add(correct?'correct':'wrong'); if(!correct) fb2.classList.add('correct'); }
+  else { fb2.classList.add(correct?'correct':'wrong'); if(!correct) tb.classList.add('correct'); }
+  tb.disabled=true; fb2.disabled=true; showFeedback(correct);
+}
+function toggleMulti(i) {
+  if (state.answered) return;
+  if (state.selectedOpts.has(i)) state.selectedOpts.delete(i); else state.selectedOpts.add(i);
+  const q=getCurrentQuestion();
+  q.opts.forEach((_,j)=>{ const b=document.getElementById(`opt-${j}`); if(b){ b.classList.toggle('selected',state.selectedOpts.has(j)); b.querySelector('.opt-letter').textContent=state.selectedOpts.has(j)?'☑':'☐'; } });
+}
+function checkMulti() {
+  const q=getCurrentQuestion();
+  const sel=[...state.selectedOpts].sort(), ans=[...q.ans].sort();
+  const correct=sel.length===ans.length&&sel.every((v,i)=>v===ans[i]);
+  recordAnswer(q,correct);
+  q.opts.forEach((_,j)=>{ const b=document.getElementById(`opt-${j}`); if(q.ans.includes(j)) b.classList.add('correct'); else if(state.selectedOpts.has(j)) b.classList.add('wrong'); b.disabled=true; });
+  const cb=document.getElementById('check-btn'); if(cb) cb.style.display='none';
+  showFeedback(correct);
+}
+function recordAnswer(q,correct) {
+  state.answered=true; q._lastCorrect=correct;
+  if(correct) state.correct++;
+  else { state.wrong++; state.deficiencies[q.topic]=(state.deficiencies[q.topic]||0)+1; if(!state.remediation&&!state.remediationQueue.find(r=>r.id===q.id)) state.remediationQueue.push(q); }
+  updateStats();
+}
+function showFeedback(correct) {
+  const fb=document.getElementById('feedback'); if(fb) fb.classList.add('show',correct?'correct-fb':'wrong-fb');
+  const card=document.getElementById('q-card'); if(card) card.classList.add(correct?'answered-correct':'answered-wrong');
+  const nav=document.getElementById('nav-row'); if(nav) nav.innerHTML=`<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>`;
+}
+function nextQuestion() {
+  state.answered=false; state.selectedOpts=new Set(); state.questionIdx++;
+  if(state.remediation) { state.phase=state.questionIdx>=state.remediationQueue.length?'complete':'question'; }
+  else { if(state.questionIdx>=sections[state.sectionIdx].questions.length){ nextSection(); return; } }
+  render();
+}
+function nextSection() {
+  state.sectionIdx++; state.questionIdx=0; state.answered=false; state.selectedOpts=new Set();
+  state.phase=state.sectionIdx>=sections.length?'complete':'section-intro'; render();
+}
+function startModule(){ state.sectionIdx=0; state.phase='section-intro'; render(); }
+function startSection(){ state.phase='question'; state.questionIdx=0; state.answered=false; render(); }
+function startRemediation(){
+  state.remediation=true; state.questionIdx=0; state.answered=false; state.selectedOpts=new Set();
+  state.remediationQueue.forEach(q=>{ delete q._lastCorrect; }); state.phase='question'; render();
+}
+function restartModule(){
+  Object.assign(state,{sectionIdx:-1,questionIdx:0,phase:'start',correct:0,wrong:0,deficiencies:{},answered:false,selectedOpts:new Set(),remediation:false,remediationQueue:[]});
+  sections.forEach(s=>s.questions.forEach(q=>{ delete q._lastCorrect; })); render();
+}
+render();
+</script>
+
+
+</body></html>

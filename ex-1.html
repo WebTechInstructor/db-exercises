@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Exam Prep · Relational Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --surface3: #212636;
+    --border: #2a2f3f;
+    --accent: #4fffb0;
+    --accent2: #ff6b6b;
+    --accent3: #ffd166;
+    --accent4: #74b9ff;
+    --text: #e8eaf0;
+    --muted: #7a80a0;
+    --correct: #4fffb0;
+    --wrong: #ff6b6b;
+    --partial: #ffd166;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* — GRID BG — */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,255,176,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,255,176,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  /* — HEADER — */
+  .header { text-align: center; padding: 2.5rem 0 3rem; }
+  .header-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--text) 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+  .header p { color: var(--muted); font-size: 0.95rem; }
+
+  /* — PROGRESS DASHBOARD — */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .stat-card .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+  .stat-correct .num { color: var(--correct); }
+  .stat-wrong .num { color: var(--wrong); }
+  .stat-score .num { color: var(--accent4); }
+  .stat-left .num { color: var(--accent3); }
+
+  /* — PROGRESS BAR — */
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .progress-bar {
+    height: 4px; background: var(--surface3);
+    border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* — SECTION BADGE — */
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 0.3rem 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--accent4);
+    margin-bottom: 1.2rem;
+  }
+  .section-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent4); }
+
+  /* — QUESTION CARD — */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    transition: border-color 0.3s;
+    animation: slideUp 0.35s ease both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-card.answered-correct { border-color: var(--correct); }
+  .q-card.answered-wrong { border-color: var(--wrong); }
+
+  .q-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 1.4rem;
+  }
+  .q-text code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface3);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--accent3);
+  }
+  .q-text .schema {
+    display: block;
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--accent3);
+    white-space: pre-wrap;
+  }
+
+  /* — ANSWER OPTIONS — */
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .opt-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    color: var(--text);
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent4);
+    background: var(--surface3);
+    transform: translateX(3px);
+  }
+  .opt-btn .opt-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    min-width: 20px;
+    margin-top: 2px;
+  }
+  .opt-btn.selected { border-color: var(--accent4); background: rgba(116,185,255,0.08); }
+  .opt-btn.correct { border-color: var(--correct); background: rgba(79,255,176,0.08); color: var(--correct); }
+  .opt-btn.wrong { border-color: var(--wrong); background: rgba(255,107,107,0.08); color: var(--wrong); }
+  .opt-btn:disabled { cursor: default; }
+
+  /* — MULTI SELECT — */
+  .multi-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+  }
+
+  /* — TRUE/FALSE — */
+  .tf-row { display: flex; gap: 0.75rem; }
+  .tf-btn {
+    flex: 1;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tf-btn:hover:not(:disabled) { border-color: var(--accent4); background: var(--surface3); }
+  .tf-btn.correct { border-color: var(--correct); background: rgba(79,255,176,0.08); color: var(--correct); }
+  .tf-btn.wrong { border-color: var(--wrong); background: rgba(255,107,107,0.08); color: var(--wrong); }
+  .tf-btn:disabled { cursor: default; }
+
+  /* — FEEDBACK BLOCK — */
+  .feedback {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .feedback.correct-fb { background: rgba(79,255,176,0.07); border: 1px solid rgba(79,255,176,0.25); }
+  .feedback.wrong-fb { background: rgba(255,107,107,0.07); border: 1px solid rgba(255,107,107,0.25); }
+  .feedback-icon { font-size: 1.1rem; margin-right: 0.4rem; }
+  .feedback strong { color: var(--text); }
+  .feedback code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.07);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    font-size: 0.83em;
+  }
+
+  /* — NAV BUTTONS — */
+  .nav-row { display: flex; gap: 0.75rem; margin-top: 1.4rem; flex-wrap: wrap; }
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .btn-primary { background: var(--accent); color: #0d0f14; }
+  .btn-primary:hover { background: #6effc4; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface3); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--muted); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* — SECTION INTRO — */
+  .section-intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    animation: slideUp 0.35s ease both;
+  }
+  .section-intro h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+  }
+  .section-intro p { color: var(--muted); line-height: 1.7; margin-bottom: 0.5rem; }
+  .key-terms {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .term-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--accent3);
+  }
+
+  /* — DEFICIENCY PANEL — */
+  .deficiency-panel {
+    background: var(--surface);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+  }
+  .deficiency-panel h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--wrong);
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+  .def-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .def-item:last-child { border-bottom: none; }
+  .def-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wrong); flex-shrink: 0; }
+  .def-topic { flex: 1; }
+  .def-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* — COMPLETE SCREEN — */
+  .complete-screen {
+    text-align: center;
+    padding: 3rem 1rem;
+    animation: slideUp 0.4s ease both;
+  }
+  .complete-screen .big-score {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 5rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .grade-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin: 0.5rem 0 2rem;
+    text-transform: uppercase;
+  }
+  .readiness-bar-wrap { max-width: 400px; margin: 0 auto 2rem; }
+  .readiness-bar-wrap .label {
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--muted); margin-bottom: 0.4rem;
+  }
+  .readiness-bar {
+    height: 8px; background: var(--surface3); border-radius: 99px; overflow: hidden;
+  }
+  .readiness-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent4), var(--accent));
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* — REMEDIATE SECTION — */
+  .remediate-section {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+  .remediate-section h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--accent3); margin-bottom: 0.75rem;
+  }
+  .rem-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    display: flex; gap: 0.75rem;
+  }
+  .rem-item:last-child { border-bottom: none; }
+  .rem-arrow { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+  /* table style */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0.5rem 0; }
+  th {
+    background: var(--surface3);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-label">⚡ Orion Mode · Database Systems</div>
+    <h1>Relational Model<br>Exam Prep</h1>
+    <p>Adaptive knowledge checks · Deficiency tracking · Remediation loops</p>
+  </div>
+
+  <div class="dashboard">
+    <div class="stat-card stat-correct">
+      <div class="num" id="stat-correct">0</div>
+      <div class="lbl">Correct</div>
+    </div>
+    <div class="stat-card stat-wrong">
+      <div class="num" id="stat-wrong">0</div>
+      <div class="lbl">Incorrect</div>
+    </div>
+    <div class="stat-card stat-score">
+      <div class="num" id="stat-score">—</div>
+      <div class="lbl">Score</div>
+    </div>
+    <div class="stat-card stat-left">
+      <div class="num" id="stat-left">—</div>
+      <div class="lbl">Remaining</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-label">Ready to begin</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="main-content"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const sections = [
+  {
+    id: 'relational-model',
+    title: 'Relational Data Model',
+    icon: '🗄️',
+    intro: `The foundation: data lives in <strong>relations (tables)</strong>. Each table has a schema, each row is a tuple, each column is an attribute. All attribute values must be <em>atomic</em>.`,
+    terms: ['relation','tuple','attribute','domain','atomic','schema','degree'],
+    questions: [
+      {
+        id:'rm1', type:'mcq', topic:'Terminology',
+        q:`In the relational model, what does the term <strong>"tuple"</strong> refer to?`,
+        opts:['A column in a table','A single row in a table','A constraint on a table','A foreign key reference'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> A <strong>tuple</strong> is a single row. Column = attribute, table = relation.`
+      },
+      {
+        id:'rm2', type:'tf', topic:'Atomic Values',
+        q:`<strong>True or False:</strong> In a properly designed relational table, an attribute can store a list of values (e.g., multiple phone numbers) in a single cell.`,
+        ans:false,
+        fb:`<span class="feedback-icon">✅</span> <strong>False.</strong> The 1NF rule requires every attribute to be <strong>atomic</strong> — indivisible. Multi-valued attributes violate the relational model.`
+      },
+      {
+        id:'rm3', type:'mcq', topic:'Terminology',
+        q:`Which term describes the <em>set of valid values</em> an attribute can hold?`,
+        opts:['Schema','Degree','Domain','Superkey'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>Domain</strong> = the allowed value set. E.g., Age domain = positive integers.`
+      },
+      {
+        id:'rm4', type:'mcq', topic:'Terminology',
+        q:`The <strong>degree</strong> of a relation refers to:`,
+        opts:['The number of rows (tuples)','The number of columns (attributes)','The number of candidate keys','The number of foreign keys'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>Degree</strong> = number of attributes (columns). Number of rows = <em>cardinality</em>.`
+      }
+    ]
+  },
+  {
+    id: 'keys',
+    title: 'Keys & Superkeys',
+    icon: '🔑',
+    intro: `Keys uniquely identify tuples. A <strong>candidate key</strong> is minimal + unique. A <strong>primary key</strong> is the chosen candidate key. A <strong>superkey</strong> just needs uniqueness — minimality is optional.`,
+    terms: ['candidate key','primary key','superkey','minimality','uniqueness','prime attribute'],
+    questions: [
+      {
+        id:'k1', type:'mcq', topic:'Key vs Superkey',
+        q:`Given <code>BankBranch(BranchID, MgrSSN, City, State, Zip)</code> where both BranchID and MgrSSN are individually unique. Which of the following is a <strong>key</strong> (not just a superkey)?`,
+        opts:['(BranchID, MgrSSN)','(BranchID, City)','BranchID','(BranchID, MgrSSN, City, State, Zip)'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>BranchID alone</strong> is a key — it satisfies both uniqueness AND minimality. Adding MgrSSN or City makes it a superkey (no longer minimal).`
+      },
+      {
+        id:'k2', type:'tf', topic:'Key vs Superkey',
+        q:`<strong>True or False:</strong> Every key is a superkey, but not every superkey is a key.`,
+        ans:true,
+        fb:`<span class="feedback-icon">✅</span> <strong>True.</strong> Keys are minimal superkeys. All keys are superkeys by definition; superkeys become keys only when they're minimal.`
+      },
+      {
+        id:'k3', type:'multi', topic:'Prime Attributes',
+        q:`Given <code>ClinicVisit(visitID, PatientID, PLname, InsuranceNr, doctorID, DLname, diagnosis, Date, Time)</code> with keys: <code>visitID</code> and <code>(patientID, doctorID, Date, Time)</code>. Which are <strong>prime attributes</strong>? (Select all that apply)`,
+        opts:['visitID','PatientID','PLname','doctorID','Date','DLname'],
+        ans:[0,1,3,4],
+        fb:`<span class="feedback-icon">✅</span> Prime attributes appear in <em>at least one</em> candidate key: <strong>visitID, patientID, doctorID, Date, Time</strong>. PLname, DLname, InsuranceNr, diagnosis are non-prime.`
+      },
+      {
+        id:'k4', type:'mcq', topic:'Candidate Keys',
+        q:`In <code>STUDENT(SSN, T#, Name, Major)</code>, both SSN and T# can uniquely identify a student. How many <strong>candidate keys</strong> does this relation have?`,
+        opts:['0','1','2','4'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>2 candidate keys</strong>: SSN and T#. Both are unique and minimal. One of them becomes the primary key by choice.`
+      }
+    ]
+  },
+  {
+    id: 'constraints',
+    title: 'Relational Constraints',
+    icon: '🔒',
+    intro: `Four key constraints keep data valid: <strong>Domain</strong> (valid values), <strong>Key</strong> (no duplicate PKs), <strong>Entity Integrity</strong> (PK ≠ NULL), <strong>Referential Integrity</strong> (FK must reference existing PK).`,
+    terms: ['domain constraint','key constraint','entity integrity','referential integrity','NULL','foreign key'],
+    questions: [
+      {
+        id:'c1', type:'mcq', topic:'Entity Integrity',
+        q:`The <strong>Entity Integrity Constraint</strong> states that:`,
+        opts:[
+          'No attribute can ever be NULL',
+          'Primary key values must be unique',
+          'Primary key values cannot be NULL',
+          'Foreign keys must match a primary key'
+        ],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> Entity integrity = <strong>PK cannot be NULL</strong>. The PK is used to identify tuples; NULL means "unknown identity" which breaks identification.`
+      },
+      {
+        id:'c2', type:'mcq', topic:'Referential Integrity',
+        q:`<code>EMPLOYEE.dno → DEPARTMENT.Dnumber</code>. If you <strong>delete</strong> a department that has employees assigned to it, which constraint is violated?`,
+        opts:['Key constraint','Domain constraint','Entity integrity constraint','Referential integrity (foreign key) constraint'],
+        ans:3,
+        fb:`<span class="feedback-icon">✅</span> <strong>Referential integrity</strong> is violated. The employees' <code>dno</code> would reference a department that no longer exists — a "dangling reference."`
+      },
+      {
+        id:'c3', type:'multi', topic:'Update Operations',
+        q:`Inserting a new tuple can potentially violate which constraints? (Select all that apply)`,
+        opts:['Key constraint','Entity integrity constraint','Referential integrity constraint','Domain constraint'],
+        ans:[0,1,2,3],
+        fb:`<span class="feedback-icon">✅</span> <strong>All four</strong> can be violated on INSERT: duplicate PK (key), NULL PK (entity integrity), invalid FK (referential), bad value type (domain).`
+      },
+      {
+        id:'c4', type:'tf', topic:'Update Operations',
+        q:`<strong>True or False:</strong> A DELETE operation can only violate the referential integrity constraint — not the key, entity integrity, or domain constraints.`,
+        ans:true,
+        fb:`<span class="feedback-icon">✅</span> <strong>True.</strong> Deleting a tuple can't create duplicates or NULLs. It can only leave orphaned foreign keys in other tables.`
+      }
+    ]
+  },
+  {
+    id: 'functional-deps',
+    title: 'Functional Dependencies',
+    icon: '⚡',
+    intro: `<strong>X → Y</strong> means: for any two tuples with the same X value, they must have the same Y value. X is the <em>determinant</em>. FDs drive normalization and key discovery.`,
+    terms: ['functional dependency','determinant','partial FD','full FD','transitive FD','splitting rule','combining rule'],
+    questions: [
+      {
+        id:'fd1', type:'mcq', topic:'FD Basics',
+        q:`What does <code>SSN → Name</code> mean?`,
+        opts:[
+          'Every name maps to exactly one SSN',
+          'If two tuples have the same SSN, they must have the same Name',
+          'SSN and Name must be equal',
+          'Name uniquely identifies SSN'
+        ],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> X → Y means: same X value = same Y value. <strong>SSN determines Name</strong> — one SSN, one name. The reverse isn't implied.`
+      },
+      {
+        id:'fd2', type:'mcq', topic:'FD Types',
+        q:`In <code>TRANSCRIPT(SID, Fname, Lname, Course#, CourseName, DeptCode, DeptName, Grade)</code> with FD: <code>Course# → CourseName, DeptCode</code>. Given the key is (SID, Course#), this FD is:`,
+        opts:['A full FD','A partial FD','A transitive FD','Not a valid FD'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>Partial FD</strong> — Course# is <em>part of</em> the key (SID, Course#), not the whole key. CourseName depends on only part of the key.`
+      },
+      {
+        id:'fd3', type:'mcq', topic:'FD Types',
+        q:`Also in TRANSCRIPT: <code>DeptCode → DeptName</code>. Both DeptCode and DeptName are non-prime attributes. This FD is:`,
+        opts:['A full FD','A partial FD','A transitive FD','An entity integrity violation'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>Transitive FD</strong> — both sides are non-prime attributes. The dependency chain is: (SID, Course#) → DeptCode → DeptName.`
+      },
+      {
+        id:'fd4', type:'tf', topic:'Splitting Rule',
+        q:`<strong>True or False:</strong> <code>A → B, C</code> is equivalent to having both <code>A → B</code> and <code>A → C</code>.`,
+        ans:true,
+        fb:`<span class="feedback-icon">✅</span> <strong>True.</strong> The splitting rule lets you decompose right-hand sides. The combining rule lets you merge them back. Both are valid transformations.`
+      },
+      {
+        id:'fd5', type:'mcq', topic:'FD from Table',
+        q:`Given this relation instance:<br><br>
+<table>
+<tr><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><td>1</td><td>3</td><td>3</td><td>5</td></tr>
+<tr><td>2</td><td>2</td><td>4</td><td>4</td></tr>
+<tr><td>3</td><td>4</td><td>3</td><td>3</td></tr>
+</table><br>Does the FD <code>C → A</code> hold?`,
+        opts:['Yes — same C value always maps to same A value','No — C=3 maps to both A=1 and A=3','Yes — A determines C','No — C has no functional role'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>No.</strong> C=3 appears in rows where A=1 (rows 1,2) AND A=3 (row 4). Since one C value maps to multiple A values, C → A does <em>not</em> hold.`
+      }
+    ]
+  },
+  {
+    id: 'closure',
+    title: 'Attribute Closure',
+    icon: '🔗',
+    intro: `The <strong>closure of {A₁…Aₙ}⁺</strong> is the set of all attributes determined by {A₁…Aₙ} using a given FD set. Use the closure algorithm to find candidate keys.`,
+    terms: ['closure','{X}+','closure algorithm','candidate key detection'],
+    questions: [
+      {
+        id:'cl1', type:'mcq', topic:'Closure Algorithm',
+        q:`Given <code>R(A,B,C,D,E,F)</code> with FDs: <code>AB→C, BC→AD, D→E, CF→B</code>.<br><br>What is <code>{A,B}⁺</code>?`,
+        opts:[
+          '{A, B, C}',
+          '{A, B, C, D}',
+          '{A, B, C, D, E}',
+          '{A, B, C, D, E, F}'
+        ],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> Step-by-step: start {A,B} → add C (AB→C) → add D (BC→AD since B,C ∈ set) → add E (D→E). F cannot be added. Result: <strong>{A,B,C,D,E}</strong>.`
+      },
+      {
+        id:'cl2', type:'mcq', topic:'Closure for Keys',
+        q:`If <code>{X}⁺</code> equals the <em>entire set of attributes</em> in relation R, then X is:`,
+        opts:['A foreign key','A non-prime attribute','A superkey (and possibly a candidate key)','A transitive dependency'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> If X+ = all attributes, X can determine everything — it's a <strong>superkey</strong>. If it's also minimal (no proper subset has the same closure), it's a <strong>candidate key</strong>.`
+      },
+      {
+        id:'cl3', type:'mcq', topic:'Closure Algorithm',
+        q:`Using the same FDs (<code>AB→C, BC→AD, D→E, CF→B</code>), what is <code>{C,F}⁺</code>?`,
+        opts:[
+          '{C, F}',
+          '{C, F, B}',
+          '{A, B, C, D, E, F}',
+          '{C, F, B, A, D, E}'
+        ],
+        ans:3,
+        fb:`<span class="feedback-icon">✅</span> {C,F} → add B (CF→B) → now {B,C} → add A,D (BC→AD) → add E (D→E). Result: <strong>{A,B,C,D,E,F}</strong> — so {C,F} is a superkey!`
+      }
+    ]
+  },
+  {
+    id: 'normal-forms',
+    title: 'Normal Forms (1NF → 3NF)',
+    icon: '📐',
+    intro: `Normalization removes redundancy. <strong>1NF</strong>: atomic values only. <strong>2NF</strong>: no partial FDs (every non-prime attribute fully depends on each key). <strong>3NF</strong>: no transitive FDs either.`,
+    terms: ['1NF','2NF','3NF','partial FD','transitive FD','normalization','decomposition'],
+    questions: [
+      {
+        id:'nf1', type:'mcq', topic:'1NF',
+        q:`A table storing multiple phone numbers in a single cell (e.g., "555-1234, 555-5678") violates:`,
+        opts:['3NF','2NF','1NF','Entity integrity'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>1NF</strong> requires atomic (single, indivisible) values. Multi-valued cells must be split into separate rows or a separate table.`
+      },
+      {
+        id:'nf2', type:'mcq', topic:'2NF',
+        q:`<code>TRANSCRIPT(SID, Course#, Fname, Lname, CourseName, DeptCode, DeptName, Grade)</code> is in 1NF. Given FD <code>Course# → CourseName</code> (partial), what normal form is it <em>currently</em> in?`,
+        opts:['Not even 1NF','1NF only','2NF','3NF'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> It's only in <strong>1NF</strong>. The partial FD (Course# → CourseName, where key is SID+Course#) means it violates 2NF.`
+      },
+      {
+        id:'nf3', type:'mcq', topic:'3NF',
+        q:`After removing partial FDs from TRANSCRIPT, you still have <code>DeptCode → DeptName</code> (transitive). The relation is now in:`,
+        opts:['1NF only','2NF only','3NF','BCNF'],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>2NF only.</strong> The transitive FD (DeptCode → DeptName, both non-prime) prevents 3NF. You must decompose further.`
+      },
+      {
+        id:'nf4', type:'mcq', topic:'3NF Normalization',
+        q:`To normalize TRANSCRIPT to 3NF, which decomposition is correct?`,
+        opts:[
+          'Keep one big table with all attributes',
+          'STUDENT(SID, Fname, Lname), COURSE(Course#, CourseName, DeptCode), DEPT(DeptCode, DeptName), ENROLLMENT(SID, Course#, Grade)',
+          'STUDENT(SID, Fname, Lname, Course#), COURSE(CourseName, DeptCode, DeptName, Grade)',
+          'TRANSCRIPT(SID, Course#, Grade), OTHER(Fname, Lname, CourseName, DeptName)'
+        ],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>Option B</strong> is correct. Each relation holds attributes that are fully and directly dependent on its key. The original PK (SID, Course#) is preserved in ENROLLMENT.`
+      },
+      {
+        id:'nf5', type:'tf', topic:'3NF Definition',
+        q:`<strong>True or False:</strong> BCNF is <em>stricter</em> than 3NF — it removes condition (b) which allows prime attributes to appear on the right side of a non-superkey FD.`,
+        ans:true,
+        fb:`<span class="feedback-icon">✅</span> <strong>True.</strong> 3NF allows FD X→A if A is prime. BCNF requires X to always be a superkey, period. Every BCNF relation is in 3NF, but not vice versa.`
+      }
+    ]
+  },
+  {
+    id: 'er-model',
+    title: 'ER Modeling',
+    icon: '🗺️',
+    intro: `ER diagrams model real-world entities, their attributes, and relationships. Key decisions: entity types, relationship cardinality (1:1, 1:N, M:N), participation constraints, and assumptions.`,
+    terms: ['entity','relationship','cardinality','1:N','M:N','participation','weak entity','ER diagram'],
+    questions: [
+      {
+        id:'er1', type:'mcq', topic:'ER Design Steps',
+        q:`In the Mail Order DB, what is the correct cardinality for the CUSTOMER → MAKES → ORDER relationship, given "each customer must make at least one order, one order is made by one customer"?`,
+        opts:['1:1','M:N','1:N (Customer to Order)','N:1 (Customer to Order)'],
+        ans:2,
+        fb:`<span class="feedback-icon">✅</span> <strong>1:N</strong>: one customer makes many orders, each order belongs to exactly one customer. The ER diagram shows 1 on the CUSTOMER side, N on the ORDER side.`
+      },
+      {
+        id:'er2', type:'mcq', topic:'Relationship Attributes',
+        q:`In the Mail Order ER diagram, <code>Quantity</code> is an attribute of the <code>CONTAINS</code> relationship (between ORDER and PARTS). Why is it on the relationship rather than on a table?`,
+        opts:[
+          'Because quantity is not important enough for its own table',
+          'Because quantity only makes sense in the context of a specific order + specific part combination',
+          'Because ER diagrams cannot add attributes to entities',
+          'Because ORDER already has too many attributes'
+        ],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> <strong>Relationship attribute</strong> — Quantity isn't a property of an order alone or a part alone. It describes how many of a specific part appear in a specific order (the relationship instance).`
+      },
+      {
+        id:'er3', type:'tf', topic:'Assumptions',
+        q:`<strong>True or False:</strong> In the Mail Order ER model, the assumption "an employee <em>may not</em> take any order" means employees have <em>optional</em> (partial) participation in the TAKEN_BY relationship.`,
+        ans:true,
+        fb:`<span class="feedback-icon">✅</span> <strong>True.</strong> "May not" = optional participation (partial). "Must" = total participation (mandatory, shown with double lines in ER diagrams).`
+      },
+      {
+        id:'er4', type:'mcq', topic:'Foreign Keys',
+        q:`Which notation correctly specifies a foreign key from WORKS_ON to EMPLOYEE?`,
+        opts:[
+          'EMPLOYEE.Ssn → WORKS_ON.Essn',
+          'WORKS_ON.Essn → EMPLOYEE.Ssn',
+          'WORKS_ON.Pno → EMPLOYEE.Ssn',
+          'EMPLOYEE.Dno → WORKS_ON.Essn'
+        ],
+        ans:1,
+        fb:`<span class="feedback-icon">✅</span> Format is <strong>R.FK → S.PK</strong>. WORKS_ON contains <code>Essn</code> (the FK) which references <code>Ssn</code> (PK) in EMPLOYEE.`
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const state = {
+  sectionIdx: -1,       // -1 = not started
+  questionIdx: 0,
+  phase: 'intro',       // intro | question | complete
+  correct: 0,
+  wrong: 0,
+  deficiencies: {},     // topic -> count
+  answered: false,
+  selectedOpts: new Set(),
+  allQuestions: [],
+  remediation: false,
+  remediationQueue: []
+};
+
+// flatten all questions
+sections.forEach(s => s.questions.forEach(q => { q.section = s.id; q.sectionTitle = s.title; }));
+state.allQuestions = sections.flatMap(s => s.questions);
+const total = state.allQuestions.length;
+
+// ═══════════════════════════════════════════
+// RENDER ENGINE
+// ═══════════════════════════════════════════
+function updateStats() {
+  const done = state.correct + state.wrong;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-wrong').textContent = state.wrong;
+  const score = done > 0 ? Math.round(state.correct / done * 100) + '%' : '—';
+  document.getElementById('stat-score').textContent = score;
+  const rem = total - done + (state.remediation ? state.remediationQueue.length : 0);
+  document.getElementById('stat-left').textContent = rem;
+
+  const pct = Math.round(done / total * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-label').textContent =
+    state.remediation ? `🔁 Remediation — ${state.remediationQueue.length} remaining` :
+    state.sectionIdx >= 0 ? `Section ${state.sectionIdx+1}/${sections.length}: ${sections[state.sectionIdx]?.title}` :
+    'Ready to begin';
+}
+
+function render() {
+  updateStats();
+  const mc = document.getElementById('main-content');
+
+  if (state.phase === 'start') {
+    renderStart(mc);
+  } else if (state.phase === 'section-intro') {
+    renderSectionIntro(mc);
+  } else if (state.phase === 'question') {
+    renderQuestion(mc);
+  } else if (state.phase === 'complete') {
+    renderComplete(mc);
+  }
+}
+
+function renderStart(mc) {
+  mc.innerHTML = `
+    <div class="section-intro">
+      <h2>📚 DB Exam Prep Module</h2>
+      <p>This module covers <strong>${total} questions</strong> across ${sections.length} sections based on your review slides and study guide.</p>
+      <p style="margin-top:0.5rem">After all sections, weak areas are identified and you'll get a <strong>targeted remediation round</strong>.</p>
+      <div class="key-terms">
+        ${sections.map(s => `<span class="term-chip">${s.icon} ${s.title}</span>`).join('')}
+      </div>
+      <div class="nav-row" style="margin-top:1.5rem">
+        <button class="btn btn-primary" onclick="startModule()">Begin →</button>
+      </div>
+    </div>`;
+}
+
+function renderSectionIntro(mc) {
+  const s = sections[state.sectionIdx];
+  mc.innerHTML = `
+    <div class="section-intro">
+      <h2>${s.icon} ${s.title}</h2>
+      <p>${s.intro}</p>
+      <div class="key-terms">
+        ${s.terms.map(t => `<span class="term-chip">${t}</span>`).join('')}
+      </div>
+      <div class="nav-row" style="margin-top:1.5rem">
+        <button class="btn btn-primary" onclick="startSection()">Start Questions →</button>
+      </div>
+    </div>`;
+}
+
+function renderQuestion(mc) {
+  const q = getCurrentQuestion();
+  if (!q) { nextSection(); return; }
+
+  const sectionName = q.sectionTitle || '';
+  let answerHTML = '';
+
+  if (q.type === 'mcq') {
+    answerHTML = `<div class="options" id="opts">
+      ${q.opts.map((o,i) => `
+        <button class="opt-btn" id="opt-${i}" onclick="selectMCQ(${i})" ${state.answered?'disabled':''}>
+          <span class="opt-letter">${String.fromCharCode(65+i)}.</span>
+          <span>${o}</span>
+        </button>`).join('')}
+    </div>`;
+  } else if (q.type === 'tf') {
+    answerHTML = `<div class="tf-row" id="opts">
+      <button class="tf-btn" id="opt-true" onclick="selectTF(true)" ${state.answered?'disabled':''}>TRUE</button>
+      <button class="tf-btn" id="opt-false" onclick="selectTF(false)" ${state.answered?'disabled':''}>FALSE</button>
+    </div>`;
+  } else if (q.type === 'multi') {
+    answerHTML = `
+      <div class="multi-hint">✓ Select all that apply — then click Check</div>
+      <div class="options" id="opts">
+        ${q.opts.map((o,i) => `
+          <button class="opt-btn ${state.selectedOpts.has(i)?'selected':''}" id="opt-${i}" onclick="toggleMulti(${i})" ${state.answered?'disabled':''}>
+            <span class="opt-letter">${state.selectedOpts.has(i)?'☑':'☐'}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+      ${!state.answered ? `<div class="nav-row"><button class="btn btn-primary" onclick="checkMulti()" id="check-btn">Check Answer</button></div>` : ''}`;
+  }
+
+  const fbClass = state.answered ? (q._lastCorrect ? 'correct-fb' : 'wrong-fb') : '';
+  const cardClass = state.answered ? (q._lastCorrect ? 'answered-correct' : 'answered-wrong') : '';
+
+  mc.innerHTML = `
+    <div class="section-badge">
+      <span class="section-dot"></span>
+      ${sectionName} · ${q.topic}
+    </div>
+    <div class="q-card ${cardClass}" id="q-card">
+      <div class="q-type">${q.type === 'mcq' ? 'Multiple Choice' : q.type === 'tf' ? 'True / False' : 'Select All That Apply'}</div>
+      <div class="q-text">${q.q}</div>
+      ${answerHTML}
+      <div class="feedback ${fbClass} ${state.answered?'show':''}" id="feedback">${q.fb||''}</div>
+      <div class="nav-row" id="nav-row">
+        ${state.answered ? `<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>` : ''}
+      </div>
+    </div>
+    ${renderDeficiencies()}`;
+}
+
+function renderDeficiencies() {
+  const defs = Object.entries(state.deficiencies).filter(([,v]) => v > 0);
+  if (!defs.length) return '';
+  return `
+    <div class="deficiency-panel">
+      <h3>⚠️ Areas to Watch</h3>
+      ${defs.sort((a,b)=>b[1]-a[1]).map(([t,c]) => `
+        <div class="def-item">
+          <div class="def-dot"></div>
+          <div class="def-topic">${t}</div>
+          <div class="def-count">${c} miss${c>1?'es':''}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderComplete(mc) {
+  const score = Math.round(state.correct / total * 100);
+  const grade = score >= 90 ? 'Exam Ready 🎯' : score >= 75 ? 'Nearly There 💪' : score >= 60 ? 'Keep Studying 📚' : 'More Practice Needed 🔄';
+  const defs = Object.entries(state.deficiencies).filter(([,v]) => v > 0).sort((a,b)=>b[1]-a[1]);
+  const remContent = defs.length ? `
+    <div class="remediate-section">
+      <h4>🔁 Remediation Recommendations</h4>
+      ${defs.map(([t,c]) => `
+        <div class="rem-item">
+          <span class="rem-arrow">→</span>
+          <span>Review <strong>${t}</strong> — missed ${c} time${c>1?'s':''}</span>
+        </div>`).join('')}
+    </div>
+    <div class="nav-row" style="justify-content:center; margin-top:1.5rem">
+      <button class="btn btn-primary" onclick="startRemediation()">🔁 Start Remediation Round</button>
+      <button class="btn btn-secondary" onclick="restartModule()">↺ Full Restart</button>
+    </div>` : `
+    <p style="color:var(--muted); margin-top:1rem">No significant deficiencies detected. You're in great shape!</p>
+    <div class="nav-row" style="justify-content:center; margin-top:1.5rem">
+      <button class="btn btn-secondary" onclick="restartModule()">↺ Full Restart</button>
+    </div>`;
+
+  mc.innerHTML = `
+    <div class="complete-screen">
+      <div class="big-score">${score}%</div>
+      <div class="grade-label">${grade}</div>
+      <div class="readiness-bar-wrap">
+        <div class="label"><span>Exam Readiness</span><span>${score}%</span></div>
+        <div class="readiness-bar"><div class="readiness-fill" id="r-fill" style="width:0%"></div></div>
+      </div>
+      <p style="color:var(--muted)">${state.correct} correct · ${state.wrong} incorrect · ${total} total questions</p>
+      ${defs.length ? `<p style="color:var(--accent3); margin-top:0.5rem; font-size:0.9rem">⚠️ ${defs.length} topic area${defs.length>1?'s':''} need attention</p>` : ''}
+      ${remContent}
+    </div>`;
+
+  setTimeout(() => {
+    const fill = document.getElementById('r-fill');
+    if (fill) fill.style.width = score + '%';
+  }, 100);
+}
+
+// ═══════════════════════════════════════════
+// INTERACTION
+// ═══════════════════════════════════════════
+function getCurrentQuestion() {
+  if (state.remediation) {
+    return state.remediationQueue[state.questionIdx] || null;
+  }
+  return sections[state.sectionIdx]?.questions[state.questionIdx] || null;
+}
+
+function selectMCQ(i) {
+  if (state.answered) return;
+  const q = getCurrentQuestion();
+  const correct = i === q.ans;
+  recordAnswer(q, correct);
+  // highlight
+  q.opts.forEach((_,j) => {
+    const btn = document.getElementById(`opt-${j}`);
+    if (j === q.ans) btn.classList.add('correct');
+    else if (j === i && !correct) btn.classList.add('wrong');
+    btn.disabled = true;
+  });
+  showFeedback(correct);
+}
+
+function selectTF(val) {
+  if (state.answered) return;
+  const q = getCurrentQuestion();
+  const correct = val === q.ans;
+  recordAnswer(q, correct);
+  const trueClass = val === true ? (correct ? 'correct' : 'wrong') : (q.ans === true ? 'correct' : null);
+  const falseClass = val === false ? (correct ? 'correct' : 'wrong') : (q.ans === false ? 'correct' : null);
+  if (trueClass) document.getElementById('opt-true').classList.add(trueClass);
+  if (falseClass) document.getElementById('opt-false').classList.add(falseClass);
+  document.getElementById('opt-true').disabled = true;
+  document.getElementById('opt-false').disabled = true;
+  showFeedback(correct);
+}
+
+function toggleMulti(i) {
+  if (state.answered) return;
+  if (state.selectedOpts.has(i)) state.selectedOpts.delete(i);
+  else state.selectedOpts.add(i);
+  // re-render opts only
+  const q = getCurrentQuestion();
+  q.opts.forEach((_,j) => {
+    const btn = document.getElementById(`opt-${j}`);
+    if (btn) {
+      btn.classList.toggle('selected', state.selectedOpts.has(j));
+      btn.querySelector('.opt-letter').textContent = state.selectedOpts.has(j) ? '☑' : '☐';
+    }
+  });
+}
+
+function checkMulti() {
+  const q = getCurrentQuestion();
+  const sel = [...state.selectedOpts].sort();
+  const ans = [...q.ans].sort();
+  const correct = sel.length === ans.length && sel.every((v,i) => v === ans[i]);
+  recordAnswer(q, correct);
+  q.opts.forEach((_,j) => {
+    const btn = document.getElementById(`opt-${j}`);
+    if (q.ans.includes(j)) btn.classList.add('correct');
+    else if (state.selectedOpts.has(j)) btn.classList.add('wrong');
+    btn.disabled = true;
+  });
+  // hide check button
+  const cb = document.getElementById('check-btn');
+  if (cb) cb.style.display = 'none';
+  showFeedback(correct);
+}
+
+function recordAnswer(q, correct) {
+  state.answered = true;
+  q._lastCorrect = correct;
+  if (correct) state.correct++;
+  else {
+    state.wrong++;
+    state.deficiencies[q.topic] = (state.deficiencies[q.topic] || 0) + 1;
+    // add to remediation queue if not already there
+    if (!state.remediation && !state.remediationQueue.find(r => r.id === q.id)) {
+      state.remediationQueue.push(q);
+    }
+  }
+  updateStats();
+}
+
+function showFeedback(correct) {
+  const fb = document.getElementById('feedback');
+  if (fb) {
+    fb.classList.add('show', correct ? 'correct-fb' : 'wrong-fb');
+  }
+  const card = document.getElementById('q-card');
+  if (card) card.classList.add(correct ? 'answered-correct' : 'answered-wrong');
+  const nav = document.getElementById('nav-row');
+  if (nav) nav.innerHTML = `<button class="btn btn-primary" onclick="nextQuestion()">Next →</button>`;
+}
+
+function nextQuestion() {
+  state.answered = false;
+  state.selectedOpts = new Set();
+  state.questionIdx++;
+
+  if (state.remediation) {
+    if (state.questionIdx >= state.remediationQueue.length) {
+      state.phase = 'complete';
+    } else {
+      state.phase = 'question';
+    }
+  } else {
+    const section = sections[state.sectionIdx];
+    if (state.questionIdx >= section.questions.length) {
+      nextSection();
+      return;
+    }
+  }
+  render();
+}
+
+function nextSection() {
+  state.sectionIdx++;
+  state.questionIdx = 0;
+  state.answered = false;
+  state.selectedOpts = new Set();
+
+  if (state.sectionIdx >= sections.length) {
+    state.phase = 'complete';
+  } else {
+    state.phase = 'section-intro';
+  }
+  render();
+}
+
+function startModule() {
+  state.sectionIdx = 0;
+  state.phase = 'section-intro';
+  render();
+}
+
+function startSection() {
+  state.phase = 'question';
+  state.questionIdx = 0;
+  state.answered = false;
+  render();
+}
+
+function startRemediation() {
+  state.remediation = true;
+  state.questionIdx = 0;
+  state.answered = false;
+  state.selectedOpts = new Set();
+  // reset answer flags on remediation questions
+  state.remediationQueue.forEach(q => { q._lastCorrect = undefined; });
+  state.phase = 'question';
+  render();
+}
+
+function restartModule() {
+  state.sectionIdx = -1;
+  state.questionIdx = 0;
+  state.phase = 'start';
+  state.correct = 0;
+  state.wrong = 0;
+  state.deficiencies = {};
+  state.answered = false;
+  state.selectedOpts = new Set();
+  state.remediation = false;
+  state.remediationQueue = [];
+  state.allQuestions.forEach(q => { q._lastCorrect = undefined; });
+  render();
+}
+
+// ═══════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════
+state.phase = 'start';
+render();
+</script>
+</body>
+</html>
